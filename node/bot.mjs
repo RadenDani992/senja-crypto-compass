@@ -33,7 +33,13 @@ const POLL_MS = 60_000;
 const GROSS_CAP = 0.9;
 const COIN_CAP = 0.55;
 const ORDER_CAP_FRAC = 0.19;
-const DEADBAND_FRAC = 0.10;
+// Revised 29 Dec 2026 after first live fills: observed crypto fee is
+// ~4.5bp/order, matching the 5bp backtest assumption, so a slightly
+// tighter deadband (0.07 vs 0.10) tracks the trend signal closer and
+// reaches the >=10 window fills sooner without meaningful fee drag.
+// Env-tunable so later adjustments never need a new commit (order tags
+// must keep matching the submitted commit).
+const DEADBAND_FRAC = Number(process.env.DEADBAND_FRAC || 0.07);
 const DAY_STOP = -0.010;
 const DAY_LOCK = 0.013;
 const TRAIL_ARM = 0.008;

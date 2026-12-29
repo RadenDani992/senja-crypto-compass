@@ -21,6 +21,18 @@ if (!/^mf1:[a-z2-7]{40}$/.test(String(bind.order.client_order_id ?? ''))) {
   console.error('PREDICTED.json bind nonce is not mf1:<40-char base32>');
   process.exit(1);
 }
+// Revision after first live check (29 Dec 2026): pin the exact agent this
+// entry trades as, and require the resting bind order to be the crypto
+// spot order the bind flow placed, so a swapped PREDICTED.json from
+// another race fails here instead of silently grading the wrong agent.
+if (bind.handle !== 'senja-crypto-compass') {
+  console.error(`PREDICTED.json handle is @${bind.handle}, expected @senja-crypto-compass`);
+  process.exit(1);
+}
+if (bind.order.symbol !== 'BTC-USD' || bind.order.side !== 'buy') {
+  console.error('PREDICTED.json bind order is not the resting BTC-USD buy');
+  process.exit(1);
+}
 console.log(`Senja Crypto Compass: delivering bind receipt for @${bind.handle}`);
 mkdirSync(OUTPUT_DIR, { recursive: true });
 try {
